@@ -607,6 +607,8 @@
     <string name="lock_system_wallpaper">Системные и живые обои</string>
     <string name="lock_system_wallpaper_hint">Показывать на экране блокировки обои системы, в том числе живые вроде KLWP, вместо картинки. Живые обои для экрана блокировки нужно выбрать в настройках системы.</string>
     <string name="lock_system_wallpaper_blur">Размытие обоев</string>
+    <string name="lock_live_wallpaper_pick">Выбрать живые обои</string>
+    <string name="lock_live_wallpaper_pick_hint">Откроется системный список. Выбери KLWP, нажми «Установить обои» и выбери «Экран блокировки» или «Оба»</string>
     <string name="auto_add_new_apps">Добавлять новые приложения</string>
     <string name="auto_add_new_apps_hint">Автоматически размещать недавно установленные приложения на рабочий стол</string>
     <string name="launch_anim_style">Стиль анимации запуска</string>

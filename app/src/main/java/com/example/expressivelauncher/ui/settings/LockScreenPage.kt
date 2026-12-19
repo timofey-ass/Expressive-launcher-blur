@@ -169,6 +169,14 @@ internal fun LockScreenPage(vm: LauncherViewModel, actions: HomeActions) {
         ToggleItem(Icons.Rounded.Wallpaper, stringResource(R.string.lock_system_wallpaper), stringResource(R.string.lock_system_wallpaper_hint), lock.systemWallpaper) { on ->
             update { current -> current.copy(systemWallpaper = on) }
         }
+        if (lock.systemWallpaper) {
+            // Живые обои на блокировке выбираются в системе: в окне выбора нужно нажать «Установить» и выбрать «Экран блокировки» или «Оба»
+            ActionItem(Icons.Rounded.Wallpaper, stringResource(R.string.lock_live_wallpaper_pick), stringResource(R.string.lock_live_wallpaper_pick_hint), onClick = {
+                val chooser = android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(chooser) }
+            })
+        }
         if (lock.systemWallpaper && android.os.Build.VERSION.SDK_INT >= 31) {
             // По умолчанию 0: размытия нет
             SliderItem(Icons.Rounded.BlurOn, stringResource(R.string.lock_system_wallpaper_blur), lock.systemWallpaperBlur, 0f..1f,

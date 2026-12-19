@@ -603,6 +603,8 @@
     <string name="lock_system_wallpaper">System &amp; live wallpaper</string>
     <string name="lock_system_wallpaper_hint">Show the system wallpaper on the lock screen, including live wallpapers like KLWP, instead of a picture. Set the live wallpaper for the lock screen in system settings.</string>
     <string name="lock_system_wallpaper_blur">Wallpaper blur</string>
+    <string name="lock_live_wallpaper_pick">Choose live wallpaper</string>
+    <string name="lock_live_wallpaper_pick_hint">Opens the system list. Pick KLWP, tap Set wallpaper and choose Lock screen or Both</string>
     <string name="auto_add_new_apps">Add new apps to home</string>
     <string name="auto_add_new_apps_hint">Automatically place newly installed apps on your home screen</string>
     <string name="launch_anim_style">Launch animation style</string>

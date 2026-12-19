@@ -1005,8 +1005,13 @@ class MainActivity : ComponentActivity(), HomeActions {
         drawerBlurred = homeBlurDp > 0
         // Со своими обоями за окном ничего не видно: размывать системой то, что закрыто картинкой лаунчера,
         // — лишняя работа видеокарты на каждом кадре (свои обои размываются готовой копией, см. LauncherWallpaper)
-        // Постоянный блюр системных/живых обоев (systemWallpaperBlurDp) тоже виден только без своих обоев
-        val radiusDp = if (com.example.expressivelauncher.ui.components.CustomWallpaper.active) 0 else maxOf(wanted, systemWallpaperBlurDp)
+        // Если пользователь задал постоянное размытие, радиус окна всегда равен ему: шторка, папки и клавиатура
+        // его не усиливают, иначе обои «прыгали» бы при каждом открытии. Без постоянного размытия работает прежнее поведение.
+        val radiusDp = when {
+            com.example.expressivelauncher.ui.components.CustomWallpaper.active -> 0
+            systemWallpaperBlurDp > 0 -> systemWallpaperBlurDp
+            else -> wanted
+        }
         if (Build.VERSION.SDK_INT >= 31) {
             val radiusPx = (radiusDp * resources.displayMetrics.density).toInt().coerceAtLeast(0)
             if (radiusPx == lastAppliedWindowBlurPx) return

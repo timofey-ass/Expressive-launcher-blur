@@ -73,6 +73,9 @@ internal class LockScreenActivity : ComponentActivity() {
             return
         }
         setShowWhenLocked(true)
+        // Обои системы (в том числе живые) должны быть видны за окном, когда лаунчер не рисует свою картинку
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         isVisible = true
         com.example.expressivelauncher.data.BadgeListenerService.ensureBound(this)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)

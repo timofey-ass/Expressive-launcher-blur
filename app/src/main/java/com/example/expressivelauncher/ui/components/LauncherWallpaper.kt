@@ -313,6 +313,10 @@ object LockWallpaper {
     }
 
     suspend fun applyToSystemLock(context: Context): Boolean = withContext(Dispatchers.IO) {
+        // Включены системные и живые обои на блокировке: обои системы не перезаписываем картинкой лаунчера
+        if (context.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("lockSystemWallpaper", false)) {
+            return@withContext false
+        }
         runCatching {
             file(context).inputStream().use {
                 android.app.WallpaperManager.getInstance(context).setStream(it, null, true, android.app.WallpaperManager.FLAG_LOCK)
