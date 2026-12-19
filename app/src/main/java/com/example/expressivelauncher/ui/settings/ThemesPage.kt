@@ -505,5 +505,16 @@ fun LauncherWallpaperItems(vm: LauncherViewModel) {
         ToggleItem(Icons.Rounded.Wallpaper, stringResource(R.string.wallpaper_parallax), stringResource(R.string.wallpaper_parallax_hint), s.wallpaperParallax) { on ->
             vm.updateSettings { it.copy(wallpaperParallax = on) }
         }
+    } else if (android.os.Build.VERSION.SDK_INT >= 31) {
+        // Системные и живые обои (KLWP и др.): размывает окно лаунчера, значки остаются чёткими
+        SliderItem(Icons.Rounded.BlurOn, stringResource(R.string.system_wallpaper_blur), s.systemWallpaperBlur, 0f..1f, { "${(it * 100).roundToInt()}%" }, steps = 9) { v ->
+            vm.updateSettings { it.copy(systemWallpaperBlur = v) }
+        }
+        Text(
+            stringResource(R.string.system_wallpaper_blur_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
     }
 }

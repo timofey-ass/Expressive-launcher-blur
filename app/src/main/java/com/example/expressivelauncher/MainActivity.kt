@@ -151,6 +151,8 @@ class MainActivity : ComponentActivity(), HomeActions {
     /** Размытие обоев за окном: его просят стол (меню приложений, папка) и стеклянные настройки/онбординг. */
     private var homeBlurDp = 0
     private var overlayBlurDp = 0
+    /** Постоянное размытие системных и живых обоев (KLWP и др.) из настроек; на интерфейс не влияет, только на окно. */
+    private var systemWallpaperBlurDp = 0
     /** Размыт ли фон за окном сейчас: так же размываются и свои обои лаунчера, которые лежат в самом окне. */
     private var behindBlurred by mutableStateOf(false)
     /** Размыт ли фон под меню приложений (его просит стол). */
@@ -387,6 +389,11 @@ class MainActivity : ComponentActivity(), HomeActions {
             val blurOnboarding = spec.glass && onboarding
             androidx.compose.runtime.LaunchedEffect(blurOnboarding, settings.blurStrength) {
                 overlayBlurDp = if (blurOnboarding) (48f * settings.blurStrength).toInt().coerceIn(8, 96) else 0
+                applyBlur()
+            }
+            // Настраиваемое размытие обоев, которые рисует система (в том числе живых): 0..1 → 0..100 dp, окно размывает их само
+            androidx.compose.runtime.LaunchedEffect(settings.systemWallpaperBlur, customOn) {
+                systemWallpaperBlurDp = (settings.systemWallpaperBlur * 100f).toInt().coerceIn(0, 100)
                 applyBlur()
             }
             // Настоящее жидкое стекло (Android 13+) — только когда лаунчер сам рисует обои: пикселей живых обоев у него нет
@@ -998,7 +1005,8 @@ class MainActivity : ComponentActivity(), HomeActions {
         drawerBlurred = homeBlurDp > 0
         // Со своими обоями за окном ничего не видно: размывать системой то, что закрыто картинкой лаунчера,
         // — лишняя работа видеокарты на каждом кадре (свои обои размываются готовой копией, см. LauncherWallpaper)
-        val radiusDp = if (com.example.expressivelauncher.ui.components.CustomWallpaper.active) 0 else wanted
+        // Постоянный блюр системных/живых обоев (systemWallpaperBlurDp) тоже виден только без своих обоев
+        val radiusDp = if (com.example.expressivelauncher.ui.components.CustomWallpaper.active) 0 else maxOf(wanted, systemWallpaperBlurDp)
         if (Build.VERSION.SDK_INT >= 31) {
             val radiusPx = (radiusDp * resources.displayMetrics.density).toInt().coerceAtLeast(0)
             if (radiusPx == lastAppliedWindowBlurPx) return

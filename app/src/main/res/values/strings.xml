@@ -376,6 +376,8 @@
     <string name="custom_wallpaper_pick">Choose picture</string>
     <string name="custom_wallpaper_pick_hint">Any photo; a screenshot of your current wallpaper works too</string>
     <string name="wallpaper_blur">Blur wallpaper</string>
+    <string name="system_wallpaper_blur">Blur system &amp; live wallpaper</string>
+    <string name="system_wallpaper_blur_hint">Blurs the wallpaper behind the home screen, including live wallpapers like KLWP. Icons stay sharp. Needs Android 12+ and system blur turned on (off in battery saver).</string>
     <string name="wallpaper_parallax">Scroll with pages</string>
     <string name="wallpaper_parallax_hint">The picture moves a little when you swipe between pages</string>
     <string name="wallpaper_system_picker">System wallpaper</string>

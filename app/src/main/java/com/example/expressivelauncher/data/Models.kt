@@ -193,6 +193,7 @@ data class Settings(
     val liteIconShape: IconShape = IconShape.CIRCLE, // маска значков в Material You Lite
     val customWallpaper: Boolean = false,
     val wallpaperBlur: Float = 0f, // размытие своих обоев лаунчера, 0..1
+    val systemWallpaperBlur: Float = 0f, // постоянное размытие системных и живых обоев (KLWP и др.) под рабочим столом, 0..1; Android 12+
     val wallpaperParallax: Boolean = true, // свои обои листаются вместе со страницами // лаунчер рисует свою картинку вместо системных обоев: её видит жидкое стекло
     val onboardingVersion: Int = 0, // какую версию первоначальной настройки пользователь прошёл; 0 — ни одну
     val onboardingStep: Int = 0, // на каком шаге её закрыли, чтобы продолжить с него же

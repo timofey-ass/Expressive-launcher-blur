@@ -380,6 +380,8 @@
     <string name="custom_wallpaper_pick">Выбрать картинку</string>
     <string name="custom_wallpaper_pick_hint">Любое фото; подойдёт и скриншот нынешних обоев</string>
     <string name="wallpaper_blur">Размытие обоев</string>
+    <string name="system_wallpaper_blur">Размытие системных и живых обоев</string>
+    <string name="system_wallpaper_blur_hint">Размывает обои за рабочим столом, в том числе живые вроде KLWP. Значки остаются чёткими. Нужен Android 12+ и включённое системное размытие (в режиме экономии заряда оно отключается).</string>
     <string name="wallpaper_parallax">Листать вместе со страницами</string>
     <string name="wallpaper_parallax_hint">Картинка немного сдвигается при перелистывании страниц</string>
     <string name="wallpaper_system_picker">Системные обои</string>
