@@ -1425,9 +1425,15 @@ fun HomeScreen(vm: LauncherViewModel, actions: HomeActions, showDesktopPlugin: B
                 val menus = themeSpec.accentChrome && s.blurEverywhere &&
                     ((showHomeMenu != null && !compactHome) || AppCustomize.app != null)
                 val sheets = !glassTheme && (showWidgets || (themeSpec.accentChrome && showWallpaperSheet))
-                if (!s.blurBackground || s.blurStrength <= 0f) 0
+                val step = if (!s.blurBackground || s.blurStrength <= 0f) 0
                 else if (under > 0.06f || sheets || menus) (40f * s.blurStrength).roundToInt() else 0
-            }.distinctUntilChanged().collect { step ->
+                // Своё размытие шторки (настройка «Размытие шторки»): только пока открыта шторка, не поверх меню и листов
+                val drawerOverride = if (s.drawerBlurCustom && s.blurBackground && drawer.progress > 0.06f && !sheets && !menus) {
+                    (s.drawerBlur * 100f).roundToInt().coerceIn(0, 100)
+                } else -1
+                step to drawerOverride
+            }.distinctUntilChanged().collect { (step, drawerOverride) ->
+                actions.setDrawerBlurOverride(drawerOverride)
                 actions.setBlur(step)
             }
         }
@@ -2027,13 +2033,13 @@ private fun FolderTile(
     Box(modifier) {
         if (glass) {
             com.example.expressivelauncher.ui.components.LiquidSurface(
-                shape, Modifier.matchParentSize(), shadow = false, blockTouches = false,
+                shape, Modifier.matchParentSize(), shadow = false, blockTouches = false, seeThrough = true,
             ) { }
         } else if (accentBlur) {
             // Expressive с включённой настройкой «Размытие везде»: матовое стекло под плиткой папки
             com.example.expressivelauncher.ui.components.LiquidSurface(
                 shape, Modifier.matchParentSize(), color = panel, alpha = 0.66f,
-                shadow = false, frosted = true, blockTouches = false,
+                shadow = false, frosted = true, blockTouches = false, seeThrough = true,
             ) { }
         } else {
             // M3 Expressive (без «Размытие везде») и Lite: чистая тональная поверхность папки
@@ -2412,6 +2418,7 @@ private fun BottomDeck(
                         frosted = false,
                         shadow = true,
                         blockTouches = false,
+                        seeThrough = true,
                         modifier = dockMod,
                     ) {
                         dockRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp))
@@ -2427,7 +2434,7 @@ private fun BottomDeck(
     val deckModifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth()
         .then(if (s.dockBackground) Modifier.accentGlow(shape, 0.45f) else Modifier)
     if (glass) {
-        FrostedGlass(shape, tint, (28f * s.blurStrength).dp, deckModifier) { content() }
+        FrostedGlass(shape, tint, (28f * s.blurStrength).dp, deckModifier, seeThrough = true) { content() }
     } else {
         Column(
             deckModifier

@@ -221,6 +221,9 @@ interface HomeActions {
     fun openClock()
     fun openUrl(url: String)
     fun setBlur(radiusDp: Int)
+
+    /** Своё размытие обоев, пока открыта шторка приложений: радиус в dp, -1 — не задано. Само по себе размытие не применяет, это делает следующий [setBlur]. */
+    fun setDrawerBlurOverride(radiusDp: Int) {}
     fun requestBadgeAccess()
     fun openDefaultLauncherSettings()
     fun openAccessibilitySettings()

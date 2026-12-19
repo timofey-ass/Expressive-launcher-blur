@@ -381,6 +381,11 @@
     <string name="custom_wallpaper_pick_hint">Любое фото; подойдёт и скриншот нынешних обоев</string>
     <string name="wallpaper_blur">Размытие обоев</string>
     <string name="system_wallpaper_blur">Размытие системных и живых обоев</string>
+    <string name="live_glass_opacity">Папки и док на живых обоях</string>
+    <string name="drawer_dim">Затемнение</string>
+    <string name="drawer_blur_custom">Своё размытие списка приложений</string>
+    <string name="drawer_blur_custom_hint">Выключено: обои размыты так же, как на рабочем столе</string>
+    <string name="drawer_blur">Размытие списка приложений</string>
     <string name="system_wallpaper_blur_hint">Размывает обои за рабочим столом, в том числе живые вроде KLWP. Значки остаются чёткими. Нужен Android 12+ и включённое системное размытие (в режиме экономии заряда оно отключается).</string>
     <string name="wallpaper_parallax">Листать вместе со страницами</string>
     <string name="wallpaper_parallax_hint">Картинка немного сдвигается при перелистывании страниц</string>

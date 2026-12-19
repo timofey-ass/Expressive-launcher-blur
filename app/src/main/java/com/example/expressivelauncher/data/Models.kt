@@ -196,6 +196,10 @@ data class Settings(
     val customWallpaper: Boolean = false,
     val wallpaperBlur: Float = 0f, // размытие своих обоев лаунчера, 0..1
     val systemWallpaperBlur: Float = 0f, // постоянное размытие системных и живых обоев (KLWP и др.) под рабочим столом, 0..1; Android 12+
+    val liveGlassOpacity: Float = 0.35f, // плотность заливки папок и дока, когда за ними живые обои, 0.05..0.9
+    val drawerBlurCustom: Boolean = false, // своё размытие под шторкой приложений (иначе как на рабочем столе)
+    val drawerBlur: Float = 0.4f, // радиус этого размытия, 0..1 → 0..100 dp
+    val drawerDim: Float = 0f, // затемнение под шторкой приложений, 0..0.8
     val wallpaperParallax: Boolean = true, // свои обои листаются вместе со страницами // лаунчер рисует свою картинку вместо системных обоев: её видит жидкое стекло
     val onboardingVersion: Int = 0, // какую версию первоначальной настройки пользователь прошёл; 0 — ни одну
     val onboardingStep: Int = 0, // на каком шаге её закрыли, чтобы продолжить с него же

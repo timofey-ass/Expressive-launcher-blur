@@ -83,6 +83,10 @@ class SettingsStore(context: Context) {
             customWallpaper = prefs.getBoolean("customWallpaper", d.customWallpaper),
             wallpaperBlur = prefs.getFloat("wallpaperBlur", d.wallpaperBlur),
             systemWallpaperBlur = prefs.getFloat("systemWallpaperBlur", d.systemWallpaperBlur).coerceIn(0f, 1f),
+            liveGlassOpacity = prefs.getFloat("liveGlassOpacity", d.liveGlassOpacity).coerceIn(0.05f, 0.9f),
+            drawerBlurCustom = prefs.getBoolean("drawerBlurCustom", d.drawerBlurCustom),
+            drawerBlur = prefs.getFloat("drawerBlur", d.drawerBlur).coerceIn(0f, 1f),
+            drawerDim = prefs.getFloat("drawerDim", d.drawerDim).coerceIn(0f, 0.8f),
             wallpaperParallax = prefs.getBoolean("wallpaperParallax", d.wallpaperParallax),
             onboardingVersion = prefs.getInt("onboardingVersion", d.onboardingVersion),
             onboardingStep = prefs.getInt("onboardingStep", d.onboardingStep),
@@ -238,6 +242,10 @@ class SettingsStore(context: Context) {
             .putBoolean("customWallpaper", s.customWallpaper)
             .putFloat("wallpaperBlur", s.wallpaperBlur)
             .putFloat("systemWallpaperBlur", s.systemWallpaperBlur)
+            .putFloat("liveGlassOpacity", s.liveGlassOpacity)
+            .putBoolean("drawerBlurCustom", s.drawerBlurCustom)
+            .putFloat("drawerBlur", s.drawerBlur)
+            .putFloat("drawerDim", s.drawerDim)
             .putBoolean("wallpaperParallax", s.wallpaperParallax)
             .remove("glassIcons")
             .putInt("onboardingVersion", s.onboardingVersion)

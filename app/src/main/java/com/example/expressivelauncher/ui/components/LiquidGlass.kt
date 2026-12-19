@@ -86,6 +86,8 @@ object WallpaperBlur {
         val scale: Float,
         /** Ширина обоев в пикселях экрана: шире экрана, если обои листаются вместе со страницами. */
         val wallWidth: Float,
+        /** Картинки обоев нет (живые обои или нет доступа): это размытый градиент из цветов обоев, а не сами обои. */
+        val synthetic: Boolean = false,
     )
 
     var frame by mutableStateOf<Frame?>(null)
@@ -98,6 +100,12 @@ object WallpaperBlur {
      */
     var clear by mutableStateOf<Frame?>(null)
         private set
+
+    /**
+     * Сейчас за окном живые обои (картинки у них нет). Панели, которые просят [seeThrough], не подкладывают тогда
+     * под себя подделку из цветов обоев, а остаются прозрачными, и сквозь них видны настоящие обои.
+     */
+    val liveLook: Boolean get() = !CustomWallpaper.active && frame?.synthetic == true
 
     /** Положение обоев при листании страниц, 0..1: стекло сдвигает свой кусок так же, как система сдвигает обои. */
     var parallax by mutableFloatStateOf(0f)
@@ -154,6 +162,7 @@ object WallpaperBlur {
         val wallWidth: Float
         val small: Bitmap
         var sharp: Frame? = null
+        val synthetic = !(drawable != null && drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0)
         if (drawable != null && drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0) {
             // Система вписывает обои по высоте экрана; если они уже экрана — по ширине
             var dh = screen.height.toFloat()
@@ -196,7 +205,7 @@ object WallpaperBlur {
         if (radius > 0) BoxBlur.blur(small, radius)
         val ready = small.copy(Bitmap.Config.HARDWARE, false) ?: small
         android.util.Log.i("LiquidGlass", "wallpaper blurred: ${sw}x$sh r=$radius source=${if (drawable != null) "image" else "colors"}")
-        return Frame(ready.asImageBitmap(), scale = sw / wallWidth, wallWidth = wallWidth) to sharp
+        return Frame(ready.asImageBitmap(), scale = sw / wallWidth, wallWidth = wallWidth, synthetic = synthetic) to sharp
     }
 
     /** Разрешение обоев под жидким стеклом: половина экрана — чётко, а памяти вчетверо меньше. */
@@ -415,11 +424,13 @@ fun LiquidSurface(
     frosted: Boolean = false,
     tintAlphaOverride: Float? = null,
     clearTint: Color? = null,
+    /** Док и плитки папок: на живых обоях остаются прозрачными, без подложки из цветов обоев. */
+    seeThrough: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
         modifier
-            .liquidGlass(shape, color, alpha, overBlur, shadow, frosted, tintAlphaOverride = tintAlphaOverride, clearTint = clearTint)
+            .liquidGlass(shape, color, alpha, overBlur, shadow, frosted, tintAlphaOverride = tintAlphaOverride, clearTint = clearTint, seeThrough = seeThrough)
             // Содержимое не обрезается: вложенная жидкая кнопка (строка поиска в доке), когда её тянут,
             // выходит за край панели поверх интерфейса. Нажатие обрезается по форме внутри кнопки
             .then(if (blockTouches) Modifier.pointerInput(Unit) { } else Modifier),
@@ -450,9 +461,12 @@ fun Modifier.liquidGlass(
     /** Явная плотность тонировки для всплывающих меню iOS 26 поверх стола (чтобы текст всегда читался). */
     tintAlphaOverride: Float? = null,
     clearTint: Color? = null,
+    seeThrough: Boolean = false,
 ): Modifier {
     val spec = LocalThemeSpec.current
     val settings = LocalSettings.current
+    // Живые обои: подложку из цветов обоев не рисуем, плотность заливки берём из настройки
+    val live = seeThrough && !spec.lite && WallpaperBlur.liveLook
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val glass = spec.glass
     // Настоящее жидкое стекло библиотеки liquid: преломляет реальные пиксели под собой (обои, а над столом — и стол).
@@ -529,6 +543,7 @@ fun Modifier.liquidGlass(
     val fill: Color = when {
         spec.lite -> color
         glass -> glassTint
+        live -> color.copy(alpha = settings.liveGlassOpacity)
         else -> color.copy(alpha = alpha)
     }
     val strength = settings.glassHighlightStrength
@@ -539,7 +554,7 @@ fun Modifier.liquidGlass(
     //  - вложенное прозрачное стекло (строка поиска в доке) и док — чёткие обои;
     //  - Expressive — размытые обои, кроме вложенных панелей
     val frame: WallpaperBlur.Frame? = when {
-        spec.lite || overlay -> null
+        spec.lite || overlay || live -> null
         !glass -> if (overBlur) null else WallpaperBlur.frame
         overHome -> if (frosted) (WallpaperBlur.frame ?: clearFrame) else clearFrame
         frosted && overBlur -> null
@@ -562,7 +577,7 @@ fun Modifier.liquidGlass(
         .then(if (frame != null) Modifier.onGloballyPositioned { position.offset = it.localToWindow(Offset.Zero) } else Modifier)
         .drawWithCache {
             // Читаем актуальный кадр размытия внутри drawWithCache, чтобы смена «Силы размытия» мгновенно обновляла шейдер
-            val liveFrame = if (!spec.lite && !overlay && !glass && !overBlur) WallpaperBlur.frame else frame
+            val liveFrame = if (live) null else if (!spec.lite && !overlay && !glass && !overBlur) WallpaperBlur.frame else frame
             if (size.width <= 0f || size.height <= 0f) return@drawWithCache onDrawWithContent { drawContent() }
             val outline = shape.createOutline(size, layoutDirection, this)
             val rounded = (outline as? Outline.Rounded)?.roundRect

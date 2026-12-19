@@ -997,6 +997,13 @@ class MainActivity : ComponentActivity(), HomeActions {
         applyBlur()
     }
 
+    /** Размытие под шторкой приложений, заданное пользователем (dp); -1 — не задано. */
+    private var drawerBlurOverrideDp = -1
+
+    override fun setDrawerBlurOverride(radiusDp: Int) {
+        drawerBlurOverrideDp = radiusDp
+    }
+
     private var lastAppliedWindowBlurPx = -1
 
     private fun applyBlur() {
@@ -1009,6 +1016,8 @@ class MainActivity : ComponentActivity(), HomeActions {
         // его не усиливают, иначе обои «прыгали» бы при каждом открытии. Без постоянного размытия работает прежнее поведение.
         val radiusDp = when {
             com.example.expressivelauncher.ui.components.CustomWallpaper.active -> 0
+            // Пользователь задал своё размытие под шторкой: оно главнее постоянного, и может быть и меньше, и больше него
+            drawerBlurOverrideDp >= 0 -> drawerBlurOverrideDp
             systemWallpaperBlurDp > 0 -> systemWallpaperBlurDp
             else -> wanted
         }

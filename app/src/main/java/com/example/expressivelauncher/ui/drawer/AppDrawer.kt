@@ -356,6 +356,8 @@ fun AppDrawer(
                 shape = RoundedCornerShape(topStart = corner, topEnd = corner)
                 clip = true
             }
+            // Затемнение обоев под шторкой (настройка «Затемнение»)
+            .then(if (settings.drawerDim > 0.001f) Modifier.background(Color.Black.copy(alpha = settings.drawerDim)) else Modifier)
             // При размытии меню остаётся полупрозрачным, иначе эффекта просто не видно
             .background(
                 surface.copy(

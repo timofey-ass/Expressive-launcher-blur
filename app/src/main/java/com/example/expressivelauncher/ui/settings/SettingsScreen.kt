@@ -1354,6 +1354,7 @@ private fun HomeScreenPage(vm: LauncherViewModel, onSearchBar: () -> Unit) {
 @Composable
 private fun DrawerPage(vm: LauncherViewModel, openHidden: () -> Unit) {
     val s by vm.settings.collectAsState()
+    val context = LocalContext.current
     fun upd(f: (Settings) -> Settings) = vm.updateSettings(f)
     val spec = LocalThemeSpec.current
     SettingsSection(stringResource(if (spec.glass) R.string.app_library_title else R.string.layout)) {
@@ -1384,8 +1385,13 @@ private fun DrawerPage(vm: LauncherViewModel, openHidden: () -> Unit) {
         ToggleItem(Icons.Rounded.Keyboard, stringResource(R.string.auto_keyboard), null, s.autoKeyboard) { v -> upd { it.copy(autoKeyboard = v) } }
         ToggleItem(Icons.Rounded.TouchApp, stringResource(R.string.auto_launch), stringResource(R.string.auto_launch_hint), s.autoLaunchSingle) { v -> upd { it.copy(autoLaunchSingle = v) } }
     }
-    if (spec.accentChrome) SettingsSection(stringResource(R.string.background)) {
-        SliderItem(Icons.Rounded.Opacity, stringResource(R.string.opacity), s.drawerOpacity, 0.5f..1f, { "${(it * 100).roundToInt()}%" }) { v -> upd { it.copy(drawerOpacity = v) } }
+    SettingsSection(stringResource(R.string.background)) {
+        if (spec.accentChrome) SliderItem(Icons.Rounded.Opacity, stringResource(R.string.opacity), s.drawerOpacity, 0.5f..1f, { "${(it * 100).roundToInt()}%" }) { v -> upd { it.copy(drawerOpacity = v) } }
+        SliderItem(Icons.Rounded.Brightness6, stringResource(R.string.drawer_dim), s.drawerDim, 0f..0.8f, { if (it < 0.01f) context.getString(R.string.perm_off) else "${(it * 100).roundToInt()}%" }, steps = 15) { v -> upd { it.copy(drawerDim = v) } }
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            ToggleItem(Icons.Rounded.BlurOn, stringResource(R.string.drawer_blur_custom), stringResource(R.string.drawer_blur_custom_hint), s.drawerBlurCustom) { v -> upd { it.copy(drawerBlurCustom = v) } }
+            if (s.drawerBlurCustom) SliderItem(Icons.Rounded.BlurOn, stringResource(R.string.drawer_blur), s.drawerBlur, 0f..1f, { if (it < 0.01f) context.getString(R.string.perm_off) else "${(it * 100).roundToInt()}%" }, steps = 19) { v -> upd { it.copy(drawerBlur = v) } }
+        }
     }
 }
 

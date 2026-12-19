@@ -310,9 +310,10 @@ fun FrostedGlass(
     tint: Color,
     @Suppress("UNUSED_PARAMETER") blurRadius: Dp,
     modifier: Modifier = Modifier,
+    seeThrough: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    LiquidSurface(shape, modifier, color = tint.copy(alpha = 1f), alpha = tint.alpha, blockTouches = false, content = content)
+    LiquidSurface(shape, modifier, color = tint.copy(alpha = 1f), alpha = tint.alpha, blockTouches = false, seeThrough = seeThrough, content = content)
 }
 
 /**
