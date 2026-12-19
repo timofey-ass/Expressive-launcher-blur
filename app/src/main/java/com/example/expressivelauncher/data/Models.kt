@@ -101,6 +101,8 @@ data class LockScreenOptions(
     val clockColor: Int = 0, // 0 = automatic, otherwise opaque ARGB
     val clockOpacity: Float = 0.36f,
     val clockBlur: Float = 0f,
+    val systemWallpaper: Boolean = false, // вместо картинки показывать обои системы (в том числе живые, KLWP)
+    val systemWallpaperBlur: Float = 0f, // размытие этих обоев на экране блокировки, 0..1; по умолчанию выключено
     val leftShortcut: LockShortcut = LockShortcut.FLASHLIGHT,
     val rightShortcut: LockShortcut = LockShortcut.CAMERA,
 )

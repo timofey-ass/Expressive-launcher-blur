@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CameraAlt
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -164,6 +166,16 @@ internal fun LockScreenPage(vm: LauncherViewModel, actions: HomeActions) {
         }
     }
     SettingsSection(stringResource(R.string.lock_wallpaper)) {
+        ToggleItem(Icons.Rounded.Wallpaper, stringResource(R.string.lock_system_wallpaper), stringResource(R.string.lock_system_wallpaper_hint), lock.systemWallpaper) { on ->
+            update { current -> current.copy(systemWallpaper = on) }
+        }
+        if (lock.systemWallpaper && android.os.Build.VERSION.SDK_INT >= 31) {
+            // По умолчанию 0: размытия нет
+            SliderItem(Icons.Rounded.BlurOn, stringResource(R.string.lock_system_wallpaper_blur), lock.systemWallpaperBlur, 0f..1f,
+                { if (it < 0.01f) context.getString(R.string.perm_off) else context.getString(R.string.lock_percent, (it * 100).roundToInt()) }, steps = 9) {
+                update { current -> current.copy(systemWallpaperBlur = it) }
+            }
+        }
         GroupItem {
             Column(Modifier.padding(12.dp)) {
                 BuiltinWallpaperStrip { preset ->

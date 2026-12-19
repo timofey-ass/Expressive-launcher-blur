@@ -165,6 +165,8 @@ object LockCollectionsStore {
         put("clockColor", options.clockColor)
         put("clockOpacity", options.clockOpacity.toDouble())
         put("clockBlur", options.clockBlur.toDouble())
+        put("systemWallpaper", options.systemWallpaper)
+        put("systemWallpaperBlur", options.systemWallpaperBlur.toDouble())
         put("leftShortcut", options.leftShortcut.name)
         put("rightShortcut", options.rightShortcut.name)
     }
@@ -197,6 +199,8 @@ object LockCollectionsStore {
             clockColor = o.optInt("clockColor", 0),
             clockOpacity = o.optDouble("clockOpacity", d.clockOpacity.toDouble()).toFloat().coerceIn(0f, 1f),
             clockBlur = o.optDouble("clockBlur", d.clockBlur.toDouble()).toFloat().coerceIn(0f, 1f),
+            systemWallpaper = o.optBoolean("systemWallpaper", d.systemWallpaper),
+            systemWallpaperBlur = o.optDouble("systemWallpaperBlur", d.systemWallpaperBlur.toDouble()).toFloat().coerceIn(0f, 1f),
             leftShortcut = enumOf("leftShortcut", d.leftShortcut, LockShortcut.entries.toTypedArray()),
             rightShortcut = enumOf("rightShortcut", d.rightShortcut, LockShortcut.entries.toTypedArray()),
         )

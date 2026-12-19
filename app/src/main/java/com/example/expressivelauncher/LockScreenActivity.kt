@@ -90,6 +90,10 @@ internal class LockScreenActivity : ComponentActivity() {
             LaunchedEffect(raw.lockScreen.enabled, raw.lockScreen.unlockStyle) {
                 if (!canShow(this@LockScreenActivity, raw.lockScreen)) finishAndRemoveTask()
             }
+            // Отдельное размытие обоев системы (в том числе живых) на экране блокировки; 0 — выключено
+            LaunchedEffect(raw.lockScreen.systemWallpaper, raw.lockScreen.systemWallpaperBlur) {
+                applyWallpaperBlur(if (raw.lockScreen.systemWallpaper) (raw.lockScreen.systemWallpaperBlur * 100f).toInt().coerceIn(0, 100) else 0)
+            }
             LauncherTheme(settings, fx, spec) {
                 CompositionLocalProvider(
                     LocalSettings provides settings,
@@ -111,6 +115,24 @@ internal class LockScreenActivity : ComponentActivity() {
                     LauncherToastHost()
                 }
             }
+        }
+    }
+
+    private var lastBlurPx = -1
+
+    private fun applyWallpaperBlur(radiusDp: Int) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val px = (radiusDp * resources.displayMetrics.density).toInt().coerceAtLeast(0)
+        if (px == lastBlurPx) return
+        lastBlurPx = px
+        // Тот же приём, что и на рабочем столе: размытие «за окном» работает и для живых обоев
+        runCatching {
+            val params = window.attributes
+            params.blurBehindRadius = px
+            params.dimAmount = 0.04f
+            val flags = android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND or android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            params.flags = if (px > 0) params.flags or flags else params.flags and flags.inv()
+            window.attributes = params
         }
     }
 

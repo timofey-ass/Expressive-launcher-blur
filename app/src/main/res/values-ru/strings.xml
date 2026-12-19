@@ -604,6 +604,9 @@
     <string name="lock_battery">Заряд батареи</string>
     <string name="lock_alarm">Ближайший будильник</string>
     <string name="lock_percent">%1$d%%</string>
+    <string name="lock_system_wallpaper">Системные и живые обои</string>
+    <string name="lock_system_wallpaper_hint">Показывать на экране блокировки обои системы, в том числе живые вроде KLWP, вместо картинки. Живые обои для экрана блокировки нужно выбрать в настройках системы.</string>
+    <string name="lock_system_wallpaper_blur">Размытие обоев</string>
     <string name="auto_add_new_apps">Добавлять новые приложения</string>
     <string name="auto_add_new_apps_hint">Автоматически размещать недавно установленные приложения на рабочий стол</string>
     <string name="launch_anim_style">Стиль анимации запуска</string>

@@ -190,6 +190,8 @@ class SettingsStore(context: Context) {
                 clockColor = prefs.getInt("lockClockColor", 0),
                 clockOpacity = prefs.getFloat("lockClockOpacity", d.lockScreen.clockOpacity).coerceIn(0f, 1f),
                 clockBlur = prefs.getFloat("lockClockBlur", d.lockScreen.clockBlur).coerceIn(0f, 1f),
+                systemWallpaper = prefs.getBoolean("lockSystemWallpaper", d.lockScreen.systemWallpaper),
+                systemWallpaperBlur = prefs.getFloat("lockSystemWallpaperBlur", d.lockScreen.systemWallpaperBlur).coerceIn(0f, 1f),
                 leftShortcut = enumOf("lockLeftShortcut", d.lockScreen.leftShortcut),
                 rightShortcut = enumOf("lockRightShortcut", d.lockScreen.rightShortcut),
             ),
@@ -340,6 +342,8 @@ class SettingsStore(context: Context) {
             .putInt("lockClockColor", s.lockScreen.clockColor)
             .putFloat("lockClockOpacity", s.lockScreen.clockOpacity)
             .putFloat("lockClockBlur", s.lockScreen.clockBlur)
+            .putBoolean("lockSystemWallpaper", s.lockScreen.systemWallpaper)
+            .putFloat("lockSystemWallpaperBlur", s.lockScreen.systemWallpaperBlur)
             .putString("lockLeftShortcut", s.lockScreen.leftShortcut.name)
             .putString("lockRightShortcut", s.lockScreen.rightShortcut.name)
             .putString("swipeUp", s.swipeUp.name)

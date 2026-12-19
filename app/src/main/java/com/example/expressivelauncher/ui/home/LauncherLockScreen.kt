@@ -878,7 +878,9 @@ private fun LockScreenViewStage(
     val unlock by rememberUpdatedState(onUnlock)
     val lockLiquid = rememberLiquidState()
     val wallpaperLayout = remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val canLib = theme.glass && Build.VERSION.SDK_INT >= 33 && wallImage != null
+    // Живые обои системы: картинку лаунчер не рисует, обои видны сквозь прозрачное окно (только на настоящем экране блокировки)
+    val liveBg = options.systemWallpaper && onUnlock != null
+    val canLib = theme.glass && Build.VERSION.SDK_INT >= 33 && wallImage != null && !liveBg
 
     val (now, is24) = rememberTime(0)
     val sys24 = is24 || isSystem24Hour(context)
@@ -897,10 +899,11 @@ private fun LockScreenViewStage(
     val blurKey = if (theme.accentChrome && !fx.lite) (settings.blurStrength * 4f).roundToInt().coerceAtLeast(3) else 0
     val wallSample = rememberLockSample(wallImage, blurKey / 4f)
     val sharpWall = wallSample?.sharp ?: wallImage?.asAndroidBitmap()
-    val blurredWall = wallSample?.blurred
-    val blurredWallImg = wallSample?.blurredImage
-    val lightNotifWall = wallSample?.isLight ?: LockWallpaper.light
-    val topWallLight = wallSample?.topIsLight ?: LockWallpaper.light
+    val blurredWall = if (liveBg) null else wallSample?.blurred
+    val blurredWallImg = if (liveBg) null else wallSample?.blurredImage
+    // Яркость живых обоев неизвестна: считаем фон тёмным (светлые часы и значки)
+    val lightNotifWall = if (liveBg) false else wallSample?.isLight ?: LockWallpaper.light
+    val topWallLight = if (liveBg) false else wallSample?.topIsLight ?: LockWallpaper.light
     LaunchedEffect(topWallLight, lightNotifWall) { onWallLight(topWallLight, lightNotifWall) }
 
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -1023,7 +1026,7 @@ private fun LockScreenViewStage(
                 .onGloballyPositioned { wallpaperLayout.value = it }
                 .then(if (canLib) Modifier.liquefiable(lockLiquid) else Modifier),
         ) {
-            if (wallImage != null) {
+            if (wallImage != null && !liveBg) {
                 Image(wallImage, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             if (!theme.glass && blurredWallImg != null && settings.blurBackground && fx.blur && settings.blurStrength > 0f) {
