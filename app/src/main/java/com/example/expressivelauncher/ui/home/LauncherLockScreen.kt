@@ -973,7 +973,8 @@ private fun LockScreenViewStage(
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF141620))
+            // Запасной фон закрывал бы обои системы: при системных и живых обоях окно должно оставаться прозрачным
+            .then(if (liveBg) Modifier else Modifier.background(Color(0xFF141620)))
             .then(
                 if (onLongPress != null) Modifier.combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
